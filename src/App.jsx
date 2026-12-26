@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { inject } from '@vercel/analytics';
+import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { 
   Github, 
   Linkedin, 
@@ -50,6 +51,9 @@ import {
 } from 'lucide-react';
 
 inject();
+
+// Public site key that Web3Forms shares with all free-plan forms (not a secret)
+const HCAPTCHA_SITE_KEY = '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
 
 const customStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
@@ -264,8 +268,9 @@ export default function App() {
 
   const closeModal = () => setModalState({ ...modalState, isOpen: false });
 
-  // Add this missing line right here!
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captchaRef = useRef(null);
 
   // --- FORM LOGIC ---
   const [formData, setFormData] = useState({
@@ -282,6 +287,18 @@ export default function App() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!captchaToken) {
+      setModalState({
+        isOpen: true,
+        type: 'error',
+        title: 'One more step',
+        message: 'Please complete the captcha before sending your message.'
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     
     try {
@@ -298,6 +315,7 @@ export default function App() {
           email: formData.email,
           subject: formData.subject,
           message: formData.message,
+          "h-captcha-response": captchaToken,
         }),
       });
 
@@ -322,6 +340,9 @@ export default function App() {
         message: 'Something went wrong. Please try again later.'
       });
     } finally {
+      // Captcha tokens only work once, so ask for a new one next time
+      captchaRef.current?.resetCaptcha();
+      setCaptchaToken('');
       setIsSubmitting(false);
     }
   };
@@ -353,12 +374,12 @@ export default function App() {
 
   // Marquee images (placeholder images for portfolio vibe)
   const aboutImages = [
-    "/1.jpg", // Diver/Underwater
-    "/2.jpg", // Team
-    "/3.jpg", // Group
-    "/4.jpg", // Underwater 2
-    "/5.jpg", // Conference
-    "/6.jpg", // Tech
+    "/images/about/freediving.jpg", // Diver/Underwater
+    "/images/about/capstone-team.jpg", // Team
+    "/images/about/capstone-defense.jpg", // Group
+    "/images/about/beach.jpg", // Underwater 2
+    "/images/about/nara-deer.jpg", // Conference
+    "/images/about/capstone-speech.jpg", // Tech
   ];
 
   // List of Navigation Links (Added Experience)
@@ -439,7 +460,7 @@ export default function App() {
         {/* Background Image with Overlay */}
         <div className="absolute inset-0">
           <img 
-            src="/jaja.png"
+            src="/images/hero/hero.png"
             alt="Hero Background" 
             className="w-full h-full object-cover"
           />
@@ -597,14 +618,14 @@ export default function App() {
                       <Briefcase size={18} className="text-pink-400" /> ServiceNow Developer Intern
                     </h3>
                     <span className="text-xs font-mono font-semibold text-pink-500 bg-pink-50 px-3 py-1 rounded-full w-fit mt-2 md:mt-0">
-                      May 2026 - Present
+                      May 2026 - November 2026
                     </span>
                   </div>
                   
                   <h4 className="text-neutral-500 font-medium mb-4 text-sm">DFI Retail Group - Mandaluyong, PH</h4>
                   
                   <p className="text-neutral-600 text-sm leading-relaxed">
-                    Configuring and automating ServiceNow forms and workflows to streamline internal operations across multi-banner retail brands. Migrated extensive knowledge base documentation to centralize operational guides, leveraged Power Automate for cross-platform processes, and facilitated service desk support for regional store staff across DFI Retail Group's operations in Asia.
+                    Configured and automated ServiceNow forms and workflows to streamline internal operations across multi-banner retail brands. Migrated extensive knowledge base documentation to centralize operational guides, leveraged Power Automate for cross-platform processes, and facilitated service desk support for regional store staff across DFI Retail Group's operations in Asia.
                   </p>
                 </div>
               </div>
@@ -621,7 +642,7 @@ export default function App() {
                         <Briefcase size={18} className="text-neutral-400 group-hover:text-pink-400 transition-colors" /> WordPress Developer Intern
                       </h3>
                       <span className="text-xs font-mono text-neutral-500 mt-2 md:mt-0">
-                        January 2026 - April 2026
+                        February 2026 - April 2026
                       </span>
                     </div>
                     
@@ -684,9 +705,9 @@ export default function App() {
                   { icon: Zap, name: 'Supabase' }
                 ]}
                 images={[
-                  "/roamly-1.png", 
-                  "/roamly-2.png",
-                  "/roamly-3.png"
+                  "/images/projects/roamly/1.png", 
+                  "/images/projects/roamly/2.png",
+                  "/images/projects/roamly/3.png"
                 ]}
               />
               
@@ -703,9 +724,9 @@ export default function App() {
                   { icon: Cloud, name: 'Web Hosting' }
                 ]}
                 images={[
-                  "/SITE.png", 
-                  "/SITE1.png",
-                  "/SITE3.png"
+                  "/images/projects/portfolio/1.png", 
+                  "/images/projects/portfolio/2.png",
+                  "/images/projects/portfolio/3.png"
                 ]}
               />
 
@@ -720,9 +741,9 @@ export default function App() {
                   { icon: Cloud, name: 'Web Hosting' }
                 ]}
                 images={[
-                  "/ft1.jpg",
-                  "/ft2.jpg",
-                  "/ft3.jpg"
+                  "/images/projects/fitbeat/1.jpg",
+                  "/images/projects/fitbeat/2.jpg",
+                  "/images/projects/fitbeat/3.jpg"
                 ]}
               />
 
@@ -737,9 +758,9 @@ export default function App() {
                   { icon: Terminal, name: 'JavaScript' }
                 ]}
                 images={[
-                  "/py1.png",
-                  "/py2.png",
-                  "/py3.png"
+                  "/images/projects/payapa/1.png",
+                  "/images/projects/payapa/2.png",
+                  "/images/projects/payapa/3.png"
                 ]}
               />
 
@@ -755,9 +776,9 @@ export default function App() {
                   { icon: Palette, name: 'Tailwind CSS' }
                 ]}
                 images={[
-                  "/goto1.png", 
-                  "/goto2.png",
-                  "/goto3.png"
+                  "/images/projects/go-to/1.png", 
+                  "/images/projects/go-to/2.png",
+                  "/images/projects/go-to/3.png"
                 ]}
               />
 
@@ -771,9 +792,9 @@ export default function App() {
                   { icon: Kanban, name: 'Collaboration' }
                 ]}
                 images={[
-                  "/th1.jpg",
-                  "/th2.jpg",
-                  "/th3.jpg"
+                  "/images/projects/tech-horizon/1.jpg",
+                  "/images/projects/tech-horizon/2.jpg",
+                  "/images/projects/tech-horizon/3.jpg"
                 ]}
               />
             </div>
@@ -905,8 +926,21 @@ export default function App() {
                      ></textarea>
                   </div>
 
-                  <button className="w-full bg-pink-400 text-white py-3 rounded-lg font-semibold hover:bg-pink-500 transition-all flex items-center justify-center gap-2 hover:shadow-lg">
-                    <Send size={16} /> Send Message
+                  <HCaptcha
+                    ref={captchaRef}
+                    sitekey={HCAPTCHA_SITE_KEY}
+                    reCaptchaCompat={false}
+                    onVerify={setCaptchaToken}
+                    onExpire={() => setCaptchaToken('')}
+                    onError={() => setCaptchaToken('')}
+                  />
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full bg-pink-400 text-white py-3 rounded-lg font-semibold hover:bg-pink-500 transition-all flex items-center justify-center gap-2 hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    <Send size={16} /> {isSubmitting ? 'Sending...' : 'Send Message'}
                   </button>
                 </form>
               </div>
