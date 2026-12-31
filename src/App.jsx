@@ -3,12 +3,10 @@ import { inject } from '@vercel/analytics';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { 
   Github, 
-  Linkedin, 
   User,
   FileText,
   Mail, 
   MapPin, 
-  Phone, 
   Send, 
   Download, 
   ChevronLeft, 
@@ -852,16 +850,8 @@ export default function App() {
 
                 <div className="space-y-4">
                   <div className="flex items-center gap-3 text-sm text-gray-600 hover:text-pink-500 transition-colors cursor-pointer group">
-                    <Phone size={18} className="text-pink-400 group-hover:scale-110 transition-transform" />
-                    <span>09267079959</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600 hover:text-pink-500 transition-colors cursor-pointer group">
                     <Mail size={18} className="text-pink-400 group-hover:scale-110 transition-transform" />
                     <span>janrizbrielle@gmail.com</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600 hover:text-pink-500 transition-colors cursor-pointer group">
-                    <Linkedin size={18} className="text-pink-400 group-hover:scale-110 transition-transform" />
-                    <span>linkedin.com/in/janriz-cuevas</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm text-gray-600 hover:text-pink-500 transition-colors cursor-pointer group">
                     <MapPin size={18} className="text-pink-400 group-hover:scale-110 transition-transform" />
